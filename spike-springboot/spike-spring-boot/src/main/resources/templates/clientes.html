@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Módulo Clientes — Spike Investments</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header role="banner" class="site-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">SI</div>
+      <div>
+        <div class="brand-title">Spike Investments</div>
+        <div class="brand-sub">Módulo Cliente — Spring Boot</div>
+      </div>
+    </div>
+
+    <nav role="navigation" aria-label="Navegación principal">
+      <a class="btn secondary" href="/">Inicio</a>
+      <a class="btn secondary" href="/clientes">Clientes</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="layout">
+      <section id="content">
+        <div class="card">
+          <h3>Registrar cliente</h3>
+
+          <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+            <label>Nombre</label>
+            <input type="text" th:field="*{nombre}" placeholder="Nombre del cliente">
+            <div class="small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+
+            <label>Correo</label>
+            <input type="email" th:field="*{correo}" placeholder="correo@ejemplo.com">
+            <div class="small" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+
+            <label>Dirección de entrega</label>
+            <input type="text" th:field="*{direccionEntrega}" placeholder="Dirección del cliente">
+            <div class="small" th:if="${#fields.hasErrors('direccionEntrega')}" th:errors="*{direccionEntrega}"></div>
+
+            <label>Contraseña</label>
+            <input type="password" th:field="*{password}" placeholder="Contraseña">
+            <div class="small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+
+            <input type="hidden" th:field="*{rol}" value="cliente">
+
+            <div class="btn-row" style="margin-top:12px">
+              <button class="btn" type="submit">Guardar cliente</button>
+              <a class="btn secondary" href="/">Volver al inicio</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Clientes registrados</h3>
+
+          <div th:if="${#lists.isEmpty(clientes)}" class="small">
+            No hay clientes registrados.
+          </div>
+
+          <div th:each="c : ${clientes}" class="product">
+            <div class="info">
+              <div style="font-weight:800" th:text="${c.nombre}">Nombre cliente</div>
+              <div class="small">
+                ID: <span th:text="${c.id}">1</span> |
+                Correo: <span th:text="${c.correo}">correo</span>
+              </div>
+              <div class="small">
+                Dirección: <span th:text="${c.direccionEntrega}">dirección</span> |
+                Rol: <span th:text="${c.rol}">cliente</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h3>Funcionalidad</h3>
+          <p class="small">
+            Este módulo permite registrar y listar clientes usando Spring Boot,
+            Thymeleaf, JPA y MySQL.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Validaciones</h3>
+          <p class="small">
+            Se validan campos obligatorios como nombre, correo, dirección y contraseña.
+            Además, el correo debe tener formato válido.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Spike Investments — Gestión de Clientes con Spring Boot
+  </footer>
+</body>
+</html>
