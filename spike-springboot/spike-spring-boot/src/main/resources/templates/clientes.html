@@ -26,9 +26,12 @@
     <div class="layout">
       <section id="content">
         <div class="card">
-          <h3>Registrar cliente</h3>
+          <h3 th:text="${modoEdicion} ? 'Actualizar cliente' : 'Registrar cliente'">Registrar cliente</h3>
 
-          <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+          <form th:action="${modoEdicion} ? @{/clientes/actualizar/{id}(id=${cliente.id})} : @{/clientes/guardar}"
+                th:object="${cliente}"
+                method="post">
+
             <label>Nombre</label>
             <input type="text" th:field="*{nombre}" placeholder="Nombre del cliente">
             <div class="small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
@@ -48,7 +51,10 @@
             <input type="hidden" th:field="*{rol}" value="cliente">
 
             <div class="btn-row" style="margin-top:12px">
-              <button class="btn" type="submit">Guardar cliente</button>
+              <button class="btn" type="submit" th:text="${modoEdicion} ? 'Actualizar cliente' : 'Guardar cliente'">
+                Guardar cliente
+              </button>
+              <a class="btn secondary" href="/clientes">Cancelar</a>
               <a class="btn secondary" href="/">Volver al inicio</a>
             </div>
           </form>
@@ -73,16 +79,25 @@
                 Rol: <span th:text="${c.rol}">cliente</span>
               </div>
             </div>
+
+            <div class="btn-row">
+              <a class="btn secondary" th:href="@{/clientes/editar/{id}(id=${c.id})}">Editar</a>
+              <a class="btn"
+                 th:href="@{/clientes/eliminar/{id}(id=${c.id})}"
+                 onclick="return confirm('¿Está seguro de eliminar este cliente?');">
+                Eliminar
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
       <aside class="sidebar">
         <div class="card">
-          <h3>Funcionalidad</h3>
+          <h3>CRUD implementado</h3>
           <p class="small">
-            Este módulo permite registrar y listar clientes usando Spring Boot,
-            Thymeleaf, JPA y MySQL.
+            Este módulo permite crear, consultar, actualizar y eliminar clientes
+            usando Spring Boot, Thymeleaf, JPA y MySQL.
           </p>
         </div>
 
@@ -98,7 +113,7 @@
   </main>
 
   <footer class="site-footer">
-    Spike Investments — Gestión de Clientes con Spring Boot
+    Spike Investments — CRUD de Clientes con Spring Boot
   </footer>
 </body>
 </html>

@@ -9,11 +9,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 /**
  * Controlador encargado de gestionar las rutas del módulo Cliente.
- * Permite listar clientes y registrar nuevos clientes desde la interfaz web.
+ * Permite registrar, listar, editar, actualizar y eliminar clientes.
  */
 @Controller
 public class ClienteController {
@@ -25,9 +26,7 @@ public class ClienteController {
     }
 
     /**
-     * Muestra el formulario y el listado de clientes registrados.
-     * @param model objeto que permite enviar datos a la vista.
-     * @return vista clientes.html.
+     * Muestra el formulario de registro y el listado de clientes.
      */
     @GetMapping("/clientes")
     public String listarClientes(Model model) {
@@ -38,10 +37,6 @@ public class ClienteController {
 
     /**
      * Guarda un nuevo cliente en la base de datos.
-     * @param cliente datos del cliente recibidos desde el formulario.
-     * @param result resultado de las validaciones.
-     * @param model objeto para retornar datos a la vista.
-     * @return redirección o vista clientes.html si hay errores.
      */
     @PostMapping("/clientes/guardar")
     public String guardarCliente(@Valid Cliente cliente, BindingResult result, Model model) {
@@ -56,6 +51,56 @@ public class ClienteController {
         }
 
         clienteRepository.save(cliente);
+        return "redirect:/clientes";
+    }
+
+    /**
+     * Muestra el formulario de edición de un cliente existente.
+     */
+    @GetMapping("/clientes/editar/{id}")
+    public String mostrarFormularioEditar(@PathVariable Integer id, Model model) {
+
+        Cliente cliente = clienteRepository.findById(id).orElse(null);
+
+        if (cliente == null) {
+            return "redirect:/clientes";
+        }
+
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("clientes", clienteRepository.findAll());
+        model.addAttribute("modoEdicion", true);
+
+        return "clientes";
+    }
+
+    /**
+     * Actualiza la información de un cliente existente.
+     */
+    @PostMapping("/clientes/actualizar/{id}")
+    public String actualizarCliente(@PathVariable Integer id, @Valid Cliente cliente, BindingResult result, Model model) {
+
+        if (result.hasErrors()) {
+            model.addAttribute("clientes", clienteRepository.findAll());
+            model.addAttribute("modoEdicion", true);
+            return "clientes";
+        }
+
+        cliente.setId(id);
+
+        if (cliente.getRol() == null || cliente.getRol().isBlank()) {
+            cliente.setRol("cliente");
+        }
+
+        clienteRepository.save(cliente);
+        return "redirect:/clientes";
+    }
+
+    /**
+     * Elimina un cliente de la base de datos según su id.
+     */
+    @GetMapping("/clientes/eliminar/{id}")
+    public String eliminarCliente(@PathVariable Integer id) {
+        clienteRepository.deleteById(id);
         return "redirect:/clientes";
     }
 }
